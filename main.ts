@@ -37,9 +37,9 @@ const formula = [
   "ANCHORx3 Ines Halvorsen:FACE+LIGHT verbatim,slots move.",
   "LIGHT:35mm film,grain;#1E3A3A #C96F3B #E8DCC8 #7A1F1F;key 10 o'clock 3200K,rim 4,contrast 4:1.",
   "FACE+{POSE=3/4 stand}{WARDROBE=rust coat}{CAMERA=85mm f/2.8}{SCENE=rain tram}+LIGHT;neg:beauty filter,extra fingers.Swap FACE=new character.",
-  "1)Ines 41,long oval,grey eyes 1.0w apart,flat brows,hook nose,thin top lip,pored olive skin,widow's peak,3mm left-ear notch,black bob;stand,rust coat,rain tram,85mm f/2.8.",
-  "2)Ines 41,long oval,grey eyes 1.0w apart,flat brows,hook nose,thin top lip,pored olive skin,widow's peak,3mm left-ear notch,black bob;sit laughing,green silk,night market,50mm f/4.",
-  "3)Ines 41,long oval,grey eyes 1.0w apart,flat brows,hook nose,thin top lip,pored olive skin,widow's peak,3mm left-ear notch,black bob;close 3/4,bare shoulders,steam mirror,100mm f/2.",
+  `1)${anchor};stand,rust coat,rain tram,85mm f/2.8.`,
+  `2)${anchor};sit laughing,green silk,night market,50mm f/4.`,
+  `3)${anchor};close 3/4,bare shoulders,steam mirror,100mm f/2.`,
   "QC:eye gap .9-1.1 widths;notch left only;nose shadow right-down;palette dE<=6;5 fingers;even grain,no plastic.Fail:seed only;2nd face-ref .75->.85;never edit FACE/LIGHT.",
 ].join("\n");
 
@@ -55,6 +55,11 @@ for (const slot of ["{POSE=", "{WARDROBE=", "{CAMERA=", "{SCENE="]) {
 }
 const hexes = formula.match(/#[0-9A-F]{6}/g) ?? [];
 if (hexes.length < 3) throw new Error(`palette: ${hexes.length} hexes`);
+// The QC ladder must ship with the formula: a lock with no fail rule
+// drifts silently, so refuse to write a formula missing either half.
+if (!formula.includes("QC:") || !formula.includes("never edit FACE/LIGHT")) {
+  throw new Error("qc: checklist or fail rule missing");
+}
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
